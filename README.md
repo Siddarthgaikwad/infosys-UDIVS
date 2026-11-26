@@ -2,14 +2,14 @@
 
 A full-stack system for cross-system identity linkage, verification, and consent management.
 
-## 🚀 Features
+##  Features
 - **User Authentication**: Secure signup and login with hashed passwords and JWT tokens.
 - **Identity Linkage & Verification**: Link and verify user identities across multiple systems with consent flows.
 - **Consent Management**: Track, grant, and revoke consent policies.
 - **Dashboard & Activity Logs**: Comprehensive view of linked systems, verification statuses, and activity history.
 - **Responsive UI**: Clean frontend interfaces for login, signup, dashboard, linking, verification, and consent flows.
 
-## 📂 Project Structure
+##  Project Structure
 ```text
 infosys/
 └── cross_system_identity_linkage/
@@ -28,7 +28,7 @@ infosys/
     └── package.json         # Node.js dependencies & scripts
 ```
 
-## 🛠️ Getting Started
+##  Getting Started
 
 ### Prerequisites
 - [Node.js](https://nodejs.org/) (v16+ recommended)
