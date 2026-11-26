@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account — UDIVS</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <a class="navbar-brand" href="dashboard.html">
+      <i class="fa-solid fa-fingerprint me-2"></i>UDIVS
+    </a>
+    <div class="d-flex gap-2">
+      <a href="dashboard.html" class="btn btn-ghost btn-sm">Dashboard</a>
+      <button class="btn btn-danger-outline btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<div class="container page-hero">
+  <h1 class="page-title mb-4">My Account</h1>
+
+  <!-- PROFILE CARD -->
+  <div class="glass-card p-4 mb-4">
+    <div class="d-flex align-items-center gap-4 flex-wrap">
+      <div style="width:70px;height:70px;border-radius:20px;background:var(--gradient-brand);display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:800;color:#fff;" id="avatarLetter">U</div>
+      <div>
+        <div style="font-size:1.3rem;font-weight:800;color:var(--text-primary);" id="accountName">Loading...</div>
+        <div style="color:var(--text-muted); font-size:14px;" id="accountEmail"></div>
+        <div style="color:var(--text-muted); font-size:14px;" id="accountPhone"></div>
+      </div>
+      <div class="ms-auto">
+        <div class="section-label mb-1">Unified ID</div>
+        <div class="uid-badge" style="font-size:1rem; padding:10px 18px;" id="accountUID">
+          <div class="uid-dot"></div>
+          <span id="accountUIDVal">...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFO GRID -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="glass-card p-3">
+        <div class="section-label mb-1">Account Created</div>
+        <div style="font-weight:600;" id="accountCreated">—</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="glass-card p-3">
+        <div class="section-label mb-1">Last Login</div>
+        <div style="font-weight:600;" id="lastLogin">—</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="glass-card p-3">
+        <div class="section-label mb-1">Consent Given</div>
+        <div style="font-weight:600;color:var(--accent-green);">✓ Yes</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK LINKS -->
+  <div class="section-label mb-3">Quick Navigation</div>
+  <div class="row g-3">
+    <div class="col-6 col-md-3">
+      <a href="link.html" class="glass-card p-3 d-flex align-items-center gap-2 text-decoration-none">
+        <i class="fa-solid fa-link" style="color:var(--accent-blue);"></i>
+        <span style="font-size:13px;font-weight:600;">Link Identity</span>
+      </a>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="consent.html" class="glass-card p-3 d-flex align-items-center gap-2 text-decoration-none">
+        <i class="fa-solid fa-handshake" style="color:var(--accent-amber);"></i>
+        <span style="font-size:13px;font-weight:600;">Consent Requests</span>
+      </a>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="activity.html" class="glass-card p-3 d-flex align-items-center gap-2 text-decoration-none">
+        <i class="fa-solid fa-clock-rotate-left" style="color:var(--accent-purple);"></i>
+        <span style="font-size:13px;font-weight:600;">Activity Log</span>
+      </a>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="unlink.html" class="glass-card p-3 d-flex align-items-center gap-2 text-decoration-none">
+        <i class="fa-solid fa-unlink" style="color:var(--accent-red);"></i>
+        <span style="font-size:13px;font-weight:600;">Unlink Identity</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script src="./js/logout.js"></script>
+<script src="./js/account.js"></script>
+<script>
+  // Update account info from localStorage
+  document.addEventListener("DOMContentLoaded", () => {
+    const name  = localStorage.getItem("fullName")  || "User";
+    const email = localStorage.getItem("userEmail") || "";
+    const phone = localStorage.getItem("userPhone") || "";
+    const uid   = localStorage.getItem("unifiedId") || "N/A";
+    const loginTime = localStorage.getItem("loginTime") || "—";
+
+    const nameEl = document.getElementById("accountName");
+    const emailEl = document.getElementById("accountEmail");
+    const phoneEl = document.getElementById("accountPhone");
+    const uidEl = document.getElementById("accountUIDVal");
+    const avatarEl = document.getElementById("avatarLetter");
+    const loginEl = document.getElementById("lastLogin");
+
+    if (nameEl) { nameEl.textContent = name; }
+    if (emailEl) { emailEl.textContent = email; }
+    if (phoneEl) { phoneEl.textContent = phone ? `📱 ${phone}` : ""; }
+    if (uidEl) { uidEl.textContent = uid; }
+    if (avatarEl) { avatarEl.textContent = name.charAt(0).toUpperCase(); }
+    if (loginEl) { loginEl.textContent = loginTime; }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Organization Portal — UDIVS</title>
+  <meta name="description" content="Organization portal for requesting identity verification via a user's Unified ID with consent." />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+  <style>
+    .org-hero {
+      min-height: 100vh;
+      background: radial-gradient(ellipse 70% 50% at 70% 30%, rgba(139,92,246,0.1) 0%, transparent 70%),
+                  var(--bg-primary);
+      padding: 60px 0;
+    }
+    .org-card {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      backdrop-filter: blur(20px);
+    }
+    .field-checkbox {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+      user-select: none;
+    }
+    .field-checkbox:hover { border-color: var(--glass-border-hover); background: rgba(255,255,255,0.05); }
+    .field-checkbox.selected {
+      border-color: var(--accent-blue);
+      background: rgba(79,142,247,0.08);
+    }
+    .field-checkbox input[type="checkbox"] { display: none; }
+    .check-icon {
+      width: 20px; height: 20px;
+      border: 1.5px solid var(--glass-border);
+      border-radius: 4px;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px;
+      color: transparent;
+      transition: var(--transition);
+    }
+    .field-checkbox.selected .check-icon {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #fff;
+    }
+    .requestId-box {
+      background: rgba(6,214,160,0.06);
+      border: 1px solid rgba(6,214,160,0.25);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+    }
+    .requestId-val {
+      font-family: 'Courier New', monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent-teal);
+      word-break: break-all;
+    }
+
+    /* Tabs */
+    .org-tabs { display: flex; gap: 4px; background: rgba(255,255,255,0.04); border-radius: var(--radius-sm); padding: 4px; margin-bottom: 32px; }
+    .org-tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .org-tab-btn.active {
+      background: rgba(79,142,247,0.15);
+      color: var(--accent-blue);
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">
+      <i class="fa-solid fa-fingerprint me-2"></i>UDIVS
+    </a>
+    <div class="d-flex gap-2">
+      <a href="login.html" class="btn btn-ghost btn-sm">User Login</a>
+      <a href="dashboard.html" class="btn btn-ghost btn-sm">Dashboard</a>
+    </div>
+  </div>
+</nav>
+
+<div class="org-hero">
+  <div class="container">
+
+    <!-- HEADER -->
+    <div class="text-center mb-5">
+      <div class="section-label mb-2">For Banks, Hospitals, Insurance & Government</div>
+      <h1 class="page-title">Organization Verification Portal</h1>
+      <p class="page-subtitle mt-2">Submit a consent-based data request using a user's Unified ID. The user will approve or deny your request.</p>
+    </div>
+
+    <!-- TABS -->
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+
+        <div class="org-tabs">
+          <button class="org-tab-btn active" id="tabBtn1" onclick="switchOrgTab('request')">
+            <i class="fa-solid fa-paper-plane me-1"></i>Submit Request
+          </button>
+          <button class="org-tab-btn" id="tabBtn2" onclick="switchOrgTab('result')">
+            <i class="fa-solid fa-magnifying-glass me-1"></i>Check Result
+          </button>
+        </div>
+
+        <!-- ===== TAB 1: SUBMIT REQUEST ===== -->
+        <div id="orgTabRequest">
+          <div class="org-card">
+
+            <div class="sandbox-note" style="background:rgba(245,158,11,0.06); border:1px solid rgba(245,158,11,0.2); border-radius:var(--radius-sm); padding:12px 16px; font-size:13px; color:var(--accent-amber); display:flex; align-items:center; gap:8px; margin-bottom:28px;">
+              <i class="fa-solid fa-flask"></i>
+              <span><strong>Prototype Demo</strong> — No real data is queried. The user will see this request and approve/deny on their consent screen.</span>
+            </div>
+
+            <div class="row g-4">
+              <div class="col-md-6">
+                <label class="form-label">Organization Name</label>
+                <input type="text" id="orgName" class="form-control" placeholder="e.g. State Bank of India">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Organization Type</label>
+                <select id="orgType" class="form-select">
+                  <option value="BANK">🏦 Bank</option>
+                  <option value="HOSPITAL">🏥 Hospital</option>
+                  <option value="INSURANCE">🛡️ Insurance Company</option>
+                  <option value="GOVT">🏛️ Government Service</option>
+                  <option value="OTHER">🏢 Other</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Purpose of Request</label>
+                <input type="text" id="orgPurpose" class="form-control" placeholder="e.g. KYC verification for loan application">
+              </div>
+              <div class="col-12">
+                <label class="form-label">User's Unified ID</label>
+                <div style="position:relative;">
+                  <i class="fa-solid fa-fingerprint" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);"></i>
+                  <input type="text" id="orgUid" class="form-control" style="padding-left:40px !important; font-family:monospace; font-weight:700; letter-spacing:1px;"
+                         placeholder="e.g. UID-82A91" maxlength="10">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label mb-3">Fields Requested <small style="font-weight:400;color:var(--text-muted);">(only selected fields will be shared on approval)</small></label>
+
+                <div class="row g-2">
+                  <div class="col-md-6">
+                    <div class="field-checkbox" onclick="toggleField('NAME', this)">
+                      <div class="check-icon"><i class="fa-solid fa-check"></i></div>
+                      <div><div style="font-weight:600;font-size:13px;">Full Name</div><div style="font-size:11px;color:var(--text-muted);">From user profile</div></div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="field-checkbox" onclick="toggleField('PAN', this)">
+                      <div class="check-icon"><i class="fa-solid fa-check"></i></div>
+                      <div><div style="font-weight:600;font-size:13px;">PAN Verification</div><div style="font-size:11px;color:var(--text-muted);">Income Tax [Sandbox]</div></div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="field-checkbox" onclick="toggleField('AADHAAR', this)">
+                      <div class="check-icon"><i class="fa-solid fa-check"></i></div>
+                      <div><div style="font-weight:600;font-size:13px;">Aadhaar Verification</div><div style="font-size:11px;color:var(--text-muted);">UIDAI [Sandbox]</div></div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="field-checkbox" onclick="toggleField('ADDRESS', this)">
+                      <div class="check-icon"><i class="fa-solid fa-check"></i></div>
+                      <div><div style="font-weight:600;font-size:13px;">Address Verification</div><div style="font-size:11px;color:var(--text-muted);">Via Aadhaar [Sandbox]</div></div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="field-checkbox" onclick="toggleField('PHONE', this)">
+                      <div class="check-icon"><i class="fa-solid fa-check"></i></div>
+                      <div><div style="font-weight:600;font-size:13px;">Phone Verification</div><div style="font-size:11px;color:var(--text-muted);">Telecom [Sandbox]</div></div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="field-checkbox" onclick="toggleField('ABHA', this)">
+                      <div class="check-icon"><i class="fa-solid fa-check"></i></div>
+                      <div><div style="font-weight:600;font-size:13px;">ABHA Verification</div><div style="font-size:11px;color:var(--text-muted);">ABDM [Sandbox]</div></div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="field-checkbox" onclick="toggleField('DL', this)">
+                      <div class="check-icon"><i class="fa-solid fa-check"></i></div>
+                      <div><div style="font-weight:600;font-size:13px;">Driving Licence</div><div style="font-size:11px;color:var(--text-muted);">Transport [Sandbox]</div></div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="field-checkbox" onclick="toggleField('EMAIL', this)">
+                      <div class="check-icon"><i class="fa-solid fa-check"></i></div>
+                      <div><div style="font-weight:600;font-size:13px;">Email Address</div><div style="font-size:11px;color:var(--text-muted);">From user profile</div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <button class="btn btn-primary w-100 py-3" onclick="submitConsentRequest()" id="submitReqBtn">
+                  <i class="fa-solid fa-paper-plane me-2"></i>Submit Consent Request
+                </button>
+              </div>
+            </div>
+
+            <!-- SUCCESS: REQUEST ID -->
+            <div id="requestIdBox" class="requestId-box mt-4" style="display:none;">
+              <div style="font-weight:700; margin-bottom:8px; color:var(--accent-teal);">
+                <i class="fa-solid fa-check-circle me-2"></i>Request Submitted Successfully
+              </div>
+              <div style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">
+                Save your Request ID. The user will review and approve/deny this request. Use the "Check Result" tab to poll the status.
+              </div>
+              <div class="section-label mb-1">Request ID</div>
+              <div class="requestId-val" id="generatedRequestId"></div>
+              <button class="btn btn-ghost btn-sm mt-3" onclick="copyRequestId()">
+                <i class="fa-solid fa-copy me-1"></i>Copy Request ID
+              </button>
+              <button class="btn btn-ghost btn-sm mt-3 ms-2" onclick="switchOrgTab('result')">
+                <i class="fa-solid fa-magnifying-glass me-1"></i>Check Result
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ===== TAB 2: CHECK RESULT ===== -->
+        <div id="orgTabResult" style="display:none;">
+          <div class="org-card">
+            <h5 style="font-weight:700; margin-bottom:24px;">Check Consent Request Status</h5>
+
+            <div class="mb-4">
+              <label class="form-label">Request ID</label>
+              <input type="text" id="pollRequestId" class="form-control" style="font-family:monospace;"
+                     placeholder="Paste your Request ID here">
+            </div>
+            <button class="btn btn-primary w-100 py-3" onclick="pollResult()">
+              <i class="fa-solid fa-magnifying-glass me-2"></i>Check Status
+            </button>
+
+            <!-- RESULT DISPLAY -->
+            <div id="resultBox" class="mt-4" style="display:none;"></div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="./js/org-portal.js"></script>
+</body>
+</html>

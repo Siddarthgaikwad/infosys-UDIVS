@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — UDIVS</title>
+  <meta name="description" content="Your Unified Digital Identity Dashboard. View and manage your linked identities and consent requests." />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+
+  <style>
+    .dash-sidebar {
+      background: var(--bg-card);
+      border-right: 1px solid var(--glass-border);
+      min-height: calc(100vh - 65px);
+      padding: 32px 20px;
+      position: sticky;
+      top: 65px;
+    }
+    .nav-item-dash {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+      transition: var(--transition);
+      margin-bottom: 4px;
+      cursor: pointer;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+    }
+    .nav-item-dash:hover, .nav-item-dash.active {
+      background: rgba(79,142,247,0.1);
+      color: var(--accent-blue);
+    }
+    .nav-item-dash.active { font-weight: 700; }
+    .nav-item-dash .nav-icon { width: 20px; text-align: center; }
+
+    .main-content { padding: 36px 32px; }
+
+    .stat-mini-card {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+    }
+    .stat-mini-card .stat-val {
+      font-size: 2rem;
+      font-weight: 900;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .stat-mini-card .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .identity-type-icons {
+      AADHAAR: '#4f8ef7',
+      PAN: '#f59e0b',
+      ABHA: '#22c55e',
+      PHONE: '#06d6a0',
+      DL: '#8b5cf6',
+      DIGILOCKER: '#ef4444'
+    }
+
+    /* Trust score donut */
+    .trust-donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="index.html">
+      <i class="fa-solid fa-fingerprint me-2"></i>UDIVS
+    </a>
+    <div class="d-flex align-items-center gap-3 ms-auto">
+      <span id="navUID" style="font-size:13px; color:var(--text-muted); font-family:monospace;"></span>
+      <a href="account.html" class="btn btn-ghost btn-sm">
+        <i class="fa-solid fa-user me-1"></i><span id="navName">Account</span>
+      </a>
+      <button class="btn btn-danger-outline btn-sm" onclick="logout()">
+        <i class="fa-solid fa-right-from-bracket me-1"></i>Logout
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="container-fluid g-0">
+  <div class="row g-0">
+
+    <!-- SIDEBAR -->
+    <div class="col-lg-2 col-md-3 dash-sidebar d-none d-md-block">
+      <div class="section-label mb-3">Navigation</div>
+
+      <button class="nav-item-dash active" id="tabBtnOverview" onclick="showTab('overview')">
+        <span class="nav-icon"><i class="fa-solid fa-house"></i></span> Overview
+      </button>
+      <button class="nav-item-dash" id="tabBtnIdentities" onclick="showTab('identities')">
+        <span class="nav-icon"><i class="fa-solid fa-id-card"></i></span> My Identities
+      </button>
+      <button class="nav-item-dash" id="tabBtnConsent" onclick="showTab('consent')">
+        <span class="nav-icon"><i class="fa-solid fa-handshake"></i></span>
+        Consent Requests
+        <span id="consentBadge" style="background:var(--accent-red); color:#fff; border-radius:999px; padding:1px 7px; font-size:10px; font-weight:800; display:none; margin-left:auto;"></span>
+      </button>
+
+      <hr class="divider">
+
+      <a href="link.html" class="nav-item-dash">
+        <span class="nav-icon"><i class="fa-solid fa-link"></i></span> Link Identity
+      </a>
+      <a href="unlink.html" class="nav-item-dash">
+        <span class="nav-icon"><i class="fa-solid fa-unlink"></i></span> Unlink Identity
+      </a>
+      <a href="activity.html" class="nav-item-dash">
+        <span class="nav-icon"><i class="fa-solid fa-clock-rotate-left"></i></span> Activity Log
+      </a>
+      <a href="verify.html" class="nav-item-dash">
+        <span class="nav-icon"><i class="fa-solid fa-building"></i></span> Org Portal
+      </a>
+    </div>
+
+    <!-- MAIN -->
+    <div class="col-lg-10 col-md-9">
+      <div class="main-content">
+
+        <!-- LOADING -->
+        <div id="loadingState" class="text-center py-5">
+          <div class="spinner-sm mx-auto" style="width:40px; height:40px; border-width:3px;"></div>
+          <div style="color:var(--text-muted); margin-top:16px;">Loading your identity profile...</div>
+        </div>
+
+        <!-- ERROR STATE -->
+        <div id="errorState" style="display:none;" class="result-card danger">
+          <i class="fa-solid fa-circle-exclamation me-2"></i>
+          <span id="errorMsg">Could not load profile. Please login again.</span>
+          <a href="login.html" class="btn btn-ghost btn-sm ms-3">Login</a>
+        </div>
+
+        <!-- ====== TAB: OVERVIEW ====== -->
+        <div id="tabOverview" style="display:none;">
+
+          <div class="d-flex align-items-start justify-content-between mb-4 flex-wrap gap-3">
+            <div>
+              <div class="section-label mb-1">Your Unified Identity</div>
+              <h1 class="page-title" style="font-size:1.6rem;" id="welcomeName">Welcome</h1>
+            </div>
+            <a href="link.html" class="btn btn-primary">
+              <i class="fa-solid fa-plus me-2"></i>Link Identity
+            </a>
+          </div>
+
+          <!-- UID BADGE -->
+          <div class="mb-4">
+            <div class="uid-badge" id="uidDisplay">
+              <div class="uid-dot"></div>
+              <span id="uidValue">Loading...</span>
+            </div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:8px;">
+              <i class="fa-solid fa-info-circle me-1"></i>
+              Share this Unified ID with organizations instead of exposing individual identity documents.
+            </div>
+          </div>
+
+          <!-- STATS ROW -->
+          <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+              <div class="stat-mini-card">
+                <div class="stat-val text-gradient" id="statLinked">0</div>
+                <div class="stat-label">Identities Linked</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="stat-mini-card">
+                <div class="stat-val" id="statScore" style="color:var(--accent-teal);">0%</div>
+                <div class="stat-label">Assurance Score</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="stat-mini-card">
+                <div class="stat-val" id="statPending" style="color:var(--accent-amber);">0</div>
+                <div class="stat-label">Pending Consent</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="stat-mini-card">
+                <div class="stat-val" style="color:var(--accent-purple);">6</div>
+                <div class="stat-label">Total Supported</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- IDENTITY CARDS GRID -->
+          <div class="section-label mb-3">Identity Status Overview</div>
+          <div class="row g-3" id="identityCardsGrid">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- QUICK LINKS -->
+          <hr class="divider">
+          <div class="section-label mb-3">Quick Actions</div>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <a href="link.html" class="glass-card p-3 d-flex align-items-center gap-3 text-decoration-none">
+                <div style="width:42px;height:42px;background:rgba(79,142,247,0.12);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--accent-blue);font-size:18px;">
+                  <i class="fa-solid fa-link"></i>
+                </div>
+                <div>
+                  <div style="font-weight:700; color:var(--text-primary); font-size:14px;">Link an Identity</div>
+                  <div style="font-size:12px; color:var(--text-muted);">Add Aadhaar, PAN, ABHA...</div>
+                </div>
+              </a>
+            </div>
+            <div class="col-md-4">
+              <a href="consent.html" class="glass-card p-3 d-flex align-items-center gap-3 text-decoration-none" id="quickConsentLink">
+                <div style="width:42px;height:42px;background:rgba(245,158,11,0.12);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--accent-amber);font-size:18px;">
+                  <i class="fa-solid fa-handshake"></i>
+                </div>
+                <div>
+                  <div style="font-weight:700; color:var(--text-primary); font-size:14px;">Consent Requests</div>
+                  <div style="font-size:12px; color:var(--text-muted);" id="quickConsentText">Review organization requests</div>
+                </div>
+              </a>
+            </div>
+            <div class="col-md-4">
+              <a href="activity.html" class="glass-card p-3 d-flex align-items-center gap-3 text-decoration-none">
+                <div style="width:42px;height:42px;background:rgba(139,92,246,0.12);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--accent-purple);font-size:18px;">
+                  <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <div>
+                  <div style="font-weight:700; color:var(--text-primary); font-size:14px;">Activity Log</div>
+                  <div style="font-size:12px; color:var(--text-muted);">See all identity actions</div>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- ====== TAB: MY IDENTITIES ====== -->
+        <div id="tabIdentities" style="display:none;">
+          <div class="d-flex align-items-center justify-content-between mb-4">
+            <h2 class="page-title" style="font-size:1.6rem;">My Identities</h2>
+            <a href="link.html" class="btn btn-primary btn-sm">
+              <i class="fa-solid fa-plus me-1"></i>Link New
+            </a>
+          </div>
+          <div class="alert-glass mb-4">
+            <i class="fa-solid fa-shield-halved me-2" style="color:var(--accent-blue);"></i>
+            Identity values are <strong>never stored in plaintext</strong>. Each value is salted and HMAC-SHA256 hashed before storage. No one can reverse this — not even the system administrators.
+          </div>
+          <div class="row g-3" id="identityCardsDetail">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- ====== TAB: CONSENT REQUESTS ====== -->
+        <div id="tabConsent" style="display:none;">
+          <div class="d-flex align-items-center justify-content-between mb-4">
+            <h2 class="page-title" style="font-size:1.6rem;">Consent Requests</h2>
+            <a href="consent.html" class="btn btn-primary btn-sm">
+              <i class="fa-solid fa-external-link me-1"></i>Open Full View
+            </a>
+          </div>
+          <div class="alert-glass mb-4">
+            <i class="fa-solid fa-hand-paper me-2" style="color:var(--accent-purple);"></i>
+            Organizations cannot access your data without your explicit <strong>Allow</strong> decision. Review each request carefully before approving.
+          </div>
+          <div id="consentPreview">
+            <div class="text-center py-5" style="color:var(--text-muted);">
+              <i class="fa-solid fa-spinner fa-spin mb-3" style="font-size:2rem;"></i>
+              <div>Loading consent requests...</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="./js/dashboard.js"></script>
+<script src="./js/logout.js"></script>
+
+</body>
+</html>
